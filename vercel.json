@@ -3,12 +3,12 @@
   "cleanUrls": false,
   "redirects": [
     {
-      "source": "/research/article-01/:path*",
+      "source": "/research/article-01/(.*)",
       "destination": "/insights/",
       "permanent": false
     },
     {
-      "source": "/research/article-02/:path*",
+      "source": "/research/article-02/(.*)",
       "destination": "/insights/",
       "permanent": false
     },
@@ -68,12 +68,12 @@
       "permanent": true
     },
     {
-      "source": "/blog/:path*",
+      "source": "/blog/(.*)",
       "destination": "/insights/",
       "permanent": true
     },
     {
-      "source": "/research/:path*",
+      "source": "/research/(.*)",
       "destination": "/insights/",
       "permanent": true
     }
