@@ -374,3 +374,4 @@ span.insights-read{cursor:default}
 .insights-share-btn:focus-visible{outline:3px solid var(--focus);outline-offset:3px}
 .insights-share-status{font-size:.82rem;color:var(--muted);min-width:5.5rem}
 .insights-share-offscreen{position:fixed;left:-9999px;top:0}
+.insights-share-page{margin:36px 0 0;padding:20px 0 4px;border-top:1px solid var(--line)}
