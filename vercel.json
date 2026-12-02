@@ -4,13 +4,78 @@
   "redirects": [
     {
       "source": "/research/article-01/:path*",
-      "destination": "/research/",
+      "destination": "/insights/",
       "permanent": false
     },
     {
       "source": "/research/article-02/:path*",
-      "destination": "/research/",
+      "destination": "/insights/",
       "permanent": false
+    },
+    {
+      "source": "/blog",
+      "destination": "/insights/",
+      "permanent": true
+    },
+    {
+      "source": "/blog/",
+      "destination": "/insights/",
+      "permanent": true
+    },
+    {
+      "source": "/research",
+      "destination": "/insights/",
+      "permanent": true
+    },
+    {
+      "source": "/research/",
+      "destination": "/insights/",
+      "permanent": true
+    },
+    {
+      "source": "/blog/instructions-my-ai-agent-wasnt-supposed-to-follow",
+      "destination": "/insights/instructions-my-ai-agent-wasnt-supposed-to-follow/",
+      "permanent": true
+    },
+    {
+      "source": "/blog/instructions-my-ai-agent-wasnt-supposed-to-follow/",
+      "destination": "/insights/instructions-my-ai-agent-wasnt-supposed-to-follow/",
+      "permanent": true
+    },
+    {
+      "source": "/blog/instructions-my-ai-agent-wasnt-supposed-to-follow/:file",
+      "destination": "/insights/instructions-my-ai-agent-wasnt-supposed-to-follow/:file",
+      "permanent": true
+    },
+    {
+      "source": "/research/inferred-intent-drift",
+      "destination": "/insights/inferred-intent-drift/",
+      "permanent": true
+    },
+    {
+      "source": "/research/inferred-intent-drift/",
+      "destination": "/insights/inferred-intent-drift/",
+      "permanent": true
+    },
+    {
+      "source": "/research/inferred-intent-drift-header.jpg",
+      "destination": "/insights/inferred-intent-drift-header.jpg",
+      "permanent": true
+    },
+    {
+      "source": "/research/inferred-intent-drift-card.jpg",
+      "destination": "/insights/inferred-intent-drift-card.jpg",
+      "permanent": true
+    },
+    {
+      "source": "/blog/:path*",
+      "destination": "/insights/",
+      "permanent": true
+    },
+    {
+      "source": "/research/:path*",
+      "destination": "/insights/",
+      "permanent": true
     }
   ]
 }
