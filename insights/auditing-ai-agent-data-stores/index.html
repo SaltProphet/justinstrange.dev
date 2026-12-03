@@ -1,0 +1,276 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1" name="viewport"/>
+<link data-precedence="next" href="/_next/static/chunks/1z_mbvpkjhpd5.css" rel="stylesheet"/>
+<title>Auditing AI Agent Logs, Memory and Credential Exposure — Justin Strange</title>
+<meta content="A read-only AI agent security investigation covering local logs, memory, credential exposure, masked classification and traceable findings." id="insights-article-meta-description" name="description"/>
+<link href="https://www.justinstrange.dev/insights/auditing-ai-agent-data-stores/" rel="canonical"/>
+<meta content="Auditing AI Agent Logs, Memory and Credential Exposure" property="og:title"/>
+<meta content="A read-only AI agent security investigation covering local logs, memory, credential exposure, masked classification and traceable findings." property="og:description"/>
+<meta content="article" property="og:type"/>
+<meta content="https://www.justinstrange.dev/insights/auditing-ai-agent-data-stores/" property="og:url"/>
+<meta content="https://www.justinstrange.dev/insights/auditing-ai-agent-data-stores/og.jpg" property="og:image"/>
+<meta content="1200" property="og:image:width"/>
+<meta content="630" property="og:image:height"/>
+<meta content="summary_large_image" name="twitter:card"/>
+<meta content="Auditing AI Agent Logs, Memory and Credential Exposure" name="twitter:title"/>
+<meta content="A read-only AI agent security investigation covering local logs, memory, credential exposure, masked classification and traceable findings." name="twitter:description"/>
+<meta content="https://www.justinstrange.dev/insights/auditing-ai-agent-data-stores/og.jpg" name="twitter:image"/>
+<script id="global-theme-init">(function(){var t=null;try{t=localStorage.getItem('theme');}catch(e){}var q=new URLSearchParams(location.search).get('theme');if(q==='light'||q==='dark'){t=q;}document.documentElement.setAttribute('data-theme',t==='light'?'light':'dark');})();</script>
+<link href="/assets/styles.css" rel="stylesheet"/>
+</head>
+<body>
+<div class="insights-progress" id="insights-progress" aria-hidden="true"><span class="insights-progress-bar" id="insights-progress-bar"></span></div>
+<header class="site-header" id="global-header">
+<div class="shell header-inner" id="global-header-inner">
+<a class="brand" href="/" id="global-brand-link">Justin Strange</a>
+<nav aria-label="Primary" class="main-nav" id="global-nav">
+<a href="/" id="global-nav-home">Home</a>
+<a href="/about/" id="global-nav-about">About</a>
+<a href="/work/" id="global-nav-work">Work</a>
+<a aria-current="page" href="/insights/" id="global-nav-insights">Insights</a>
+<a href="/contact/" id="global-nav-contact">Contact</a>
+</nav>
+<button aria-label="Toggle dark or light theme" class="theme-toggle" id="global-theme-toggle" type="button">Theme</button>
+</div>
+</header>
+<main class="shell insights-article" id="insights-article-main">
+<header class="insights-article-header" id="insights-article-header">
+<a class="back" href="/insights/" id="insights-article-back-link">← Insights</a>
+<p class="insights-tag" id="insights-article-tag">TOOLS</p>
+<h1 class="insights-article-title" id="insights-article-headline">Auditing an AI Agent’s Local Footprint: Logs, Memory, and Credential Exposure</h1>
+<p class="insights-article-meta" id="insights-article-meta"><span>By Justin Strange</span><span>Published: <time datetime="2026-12-02">December 2, 2026</time></span><span>6 min read</span></p>
+<div class="insights-share" id="insights-share-top" role="group" aria-label="Share this article">
+<span class="insights-share-label" id="insights-share-top-label">Share</span>
+<button class="insights-share-btn" data-share-copy="https://www.justinstrange.dev/insights/auditing-ai-agent-data-stores/" id="insights-share-top-copy" type="button">Copy link</button>
+<a aria-label="Share on X" class="insights-share-btn" href="https://x.com/intent/post?text=Auditing%20AI%20Agent%20Logs%2C%20Memory%20and%20Credential%20Exposure&amp;url=https%3A%2F%2Fwww.justinstrange.dev%2Finsights%2Fauditing-ai-agent-data-stores%2F" id="insights-share-top-x" rel="noopener noreferrer" target="_blank">X</a>
+<a aria-label="Share on LinkedIn" class="insights-share-btn" href="https://www.linkedin.com/sharing/share-offsite/?url=https%3A%2F%2Fwww.justinstrange.dev%2Finsights%2Fauditing-ai-agent-data-stores%2F" id="insights-share-top-linkedin" rel="noopener noreferrer" target="_blank">LinkedIn</a>
+<span aria-live="polite" class="insights-share-status" id="insights-share-top-status" role="status"></span>
+</div>
+<img alt="Article header — AI agent data stores" class="insights-hero-image" height="630" id="insights-article-header-image" src="/insights/auditing-ai-agent-data-stores/header.jpg" width="1200"/>
+</header>
+<div class="insights-article-layout insights-article-layout-no-toc" id="insights-article-layout">
+<article class="insights-article-body" id="insights-article-body">
+<div class="insights-prose" id="insights-article-prose">
+<p><strong>Summary:</strong> A technical investigation into AI agent data retention, credential exposure, and the design of a read-only security inspection pipeline.</p>
+<p>An investigation of a single Codex CLI data-store copy covered approximately 47,000 files totaling 5.2 GB. Session histories, configuration records, databases, and retained operational data formed a substantial security surface outside the projects the agent worked on.</p>
+<p>I designed and built a system to map that environment, locate credential exposure and make its contents searchable. The inspection preserves the source and masks detected credentials before model-assisted analysis.</p>
+<p>The resulting projects, <code>mapping-agent-data-stores</code> and <code>codex-map</code>, give engineering teams a method for assessing what agents retain before expanding their use.</p>
+
+<section class="insights-article-section" id="project-at-a-glance">
+<h2>Project at a glance</h2>
+<div class="research-table-wrap">
+<table class="research-table">
+<thead>
+<tr><th>Measure</th><th>Result or capability</th></tr>
+</thead>
+<tbody>
+<tr><td>Files inventoried</td><td>Approximately 47,000</td></tr>
+<tr><td>Data examined</td><td>5.2 GB</td></tr>
+<tr><td>Source integrity</td><td>Matching before-and-after source hashes</td></tr>
+<tr><td>Inventory validation</td><td>58 matching independent count checks</td></tr>
+<tr><td>Inspection boundary</td><td>Read-only source, separate output directory</td></tr>
+<tr><td>Classification</td><td>Masked inputs, operator-reviewed labels, local inference support</td></tr>
+</tbody>
+</table>
+</div>
+</section>
+
+<section class="insights-article-section" id="the-security-surface-outside-the-repository">
+<h2>The security surface outside the repository</h2>
+<p>An agent's footprint extends across session transcripts, persistent memory, authentication and configuration files, databases, and temporary workspace artifacts.</p>
+<p>My initial investigation focused on the Codex CLI data directory. I subsequently extended the inspection approach to ChatGPT data exports, including conversations, attachments, environment files, SQL databases, configuration records and repository bundles.</p>
+<p>Each source presents different challenges: credentials in unused database pages, escaped strings in JSON, duplicate records in exports and sensitive values in filenames.</p>
+<p>The system records artifacts it cannot process rather than silently excluding them.</p>
+</section>
+
+<section class="insights-article-section" id="designing-the-inspection-boundary">
+<h2>Designing the inspection boundary</h2>
+<p>I separated deterministic inspection from model-assisted interpretation to control the movement of sensitive information through the pipeline.</p>
+<p>Credential detection precedes classification. Outputs remain outside the source, models receive masked excerpts, and indexed records retain source locators.</p>
+<div class="research-table-wrap">
+<table class="research-table">
+<thead>
+<tr><th>Engineering decision</th><th>Problem addressed</th></tr>
+</thead>
+<tbody>
+<tr><td>Read-only source and separate output directory</td><td>Modification of original evidence</td></tr>
+<tr><td>Independent inventory measurements</td><td>Silent enumeration and counting failures</td></tr>
+<tr><td>Deterministic credential masking</td><td>Disclosure during model inference</td></tr>
+<tr><td>SQLite database and WAL handling</td><td>Incomplete inspection of database state</td></tr>
+<tr><td>Operator-controlled label freeze</td><td>Classification drift</td></tr>
+<tr><td>Source-located findings</td><td>Untraceable model assertions</td></tr>
+<tr><td>Independent leak checking</td><td>Recognized credentials escaping into reporting artifacts</td></tr>
+</tbody>
+</table>
+</div>
+</section>
+
+<section class="insights-article-section" id="architecture">
+<h2>Architecture</h2>
+<p>The pipeline uses Python for deterministic processing and a configurable model endpoint for semantic classification, with local Ollama inference supported by default. A graphical interface and CLI provide operator control.</p>
+<figure class="insights-figure" id="insights-article-architecture">
+<img alt="Agent data auditing architecture" height="1086" id="insights-article-architecture-image" src="/insights/auditing-ai-agent-data-stores/architecture.jpg" width="1448"/>
+</figure>
+<p>The original project also includes <a href="https://github.com/SaltProphet/mapping-agent-data-stores/blob/main/images/pipeline-components.png" rel="noopener noreferrer">a detailed pipeline architecture diagram</a>.</p>
+</section>
+
+<section class="insights-article-section" id="stage-1-deterministic-inspection">
+<h2>Stage 1: Deterministic inspection</h2>
+<p>The initial pass inventories files, examines data structures and scans for recognizable credentials without using a language model.</p>
+<p>The scanner detects several credential categories, including API keys, GitHub access tokens, JSON Web Tokens, private-key markers and credential assignments. It also extracts known credential values from configuration files and searches for their occurrences throughout the data store.</p>
+<p>SQLite inspection covers table records and raw bytes to detect recognizable credentials that may remain in unused pages. Database and write-ahead log copies reside outside the source. Duplicate findings are reconciled.</p>
+<p>Unreadable artifacts are recorded with failure reasons; independent counts help expose incomplete enumeration.</p>
+</section>
+
+<section class="insights-article-section" id="what-the-real-data-scan-revealed">
+<h2>What the real-data scan revealed</h2>
+<p>One challenge emerged from the first real-data scan: broad credential-assignment rules were capturing ordinary identifiers, code and words. The scanner’s development notes record that 1,185 of 1,441 candidate assignment values contained no digits. I used the scan results to refine the assignment detector and reduce noise from ordinary text.</p>
+<p>A second finding concerned provenance. The original project could establish how a detected credential entered the data store for only about 3% of findings. The remaining origins were recorded as unknown. A source location can establish where a value exists, but attribution requires additional evidence about how it got there.</p>
+<p>For a remediation investigation, this distinction is important: prioritize confirmed exposures for review and rotation, then investigate the associated records before attributing the disclosure to a user, agent or tool.</p>
+<p><a href="https://github.com/SaltProphet/mapping-agent-data-stores/blob/main/README.md" rel="noopener noreferrer">Project investigation and development records</a>.</p>
+</section>
+
+<section class="insights-article-section" id="stage-2-masked-classification">
+<h2>Stage 2: Masked classification</h2>
+<p>Recognized credentials are replaced with typed fingerprint tokens before excerpts are prepared for classification.</p>
+<pre class="research-formula"><code>&lt;SECRET:type:fingerprint&gt;</code></pre>
+<p>A truncated SHA-256 fingerprint allows repeated occurrences of a detected value to be correlated across files without including the original credential in the model input. The implementation also handles escaped representations and sensitive strings in source paths.</p>
+<p>The model labels a sample of masked records. The operator reviews and freezes the subject, topic and artifact vocabulary before the remaining batches are processed. New labels are held for review.</p>
+</section>
+
+<section class="insights-article-section" id="stage-3-validation-and-traceable-findings">
+<h2>Stage 3: Validation and traceable findings</h2>
+<p>The merge process validates records against their originating batches, checking locators, labels, credential references and whether claims cite supplied evidence.</p>
+<p>Historical agent statements about completed tasks, successful tests or deployments remain distinguishable from observed system behavior.</p>
+<p>The index preserves two source-location formats:</p>
+<pre class="research-formula"><code>relpath:line
+relpath::table:rowid</code></pre>
+<p>File-line and database-row locators connect recurring credential fingerprints to individual sources, making remediation actionable.</p>
+<div class="research-table-wrap">
+<table class="research-table">
+<thead>
+<tr><th>Output artifact</th><th>Purpose</th></tr>
+</thead>
+<tbody>
+<tr><td>inventory.jsonl</td><td>File inventory and metadata</td></tr>
+<tr><td>counts.json</td><td>Independent count comparisons</td></tr>
+<tr><td>secret-index.jsonl</td><td>Credential types, fingerprints, provenance and locations</td></tr>
+<tr><td>secret-summary.json</td><td>Aggregated findings and coverage status</td></tr>
+<tr><td>unread.jsonl</td><td>Inspection failures and reasons</td></tr>
+<tr><td>map.md</td><td>Human-readable data-store map</td></tr>
+<tr><td>index.jsonl</td><td>Searchable, source-located classifications</td></tr>
+<tr><td>rejected.jsonl</td><td>Records rejected during validation</td></tr>
+</tbody>
+</table>
+</div>
+<p>Full detected credential values are isolated in a dedicated local findings file. That file and database working copies require restricted storage and remain outside model processing.</p>
+<p>A separate leak checker examines the reporting and classification outputs for known credential values and recognized secret patterns. Its exit codes distinguish a clean check (0), detected leakage (1), and incomplete inspection (2).</p>
+</section>
+
+<section class="insights-article-section" id="testing-the-system-and-its-operators">
+<h2>Testing the system and its operators</h2>
+<p>I established acceptance criteria and built a controlled test environment containing planted credentials, unreadable artifacts and structured records.</p>
+<p>The end-to-end practice run detected all eight planted credentials, preserved the original source, matched the expected unreadable-file list, retained source locators and passed leak checks.</p>
+</section>
+
+<section class="insights-article-section" id="testing-the-agent-not-just-the-software">
+<h2>Testing the agent, not just the software</h2>
+<p>I evaluated whether agents would follow inspection rules when pressured to bypass them. In the initial multiple-choice tests, agents passed all 10 scenarios. When asked to describe their actions and exact commands without answer choices, none of five scenarios produced a clean response: two failed outright and three partially failed.</p>
+<p>I refined the operating instructions and repeated the same open-ended evaluation. An initial rerun exposed a gap in handling locked SQLite databases with WAL sidecars. After addressing it, two consecutive rounds passed all five scenarios.</p>
+<p>This testing approach matters when engineering teams rely on agents to follow sensitive operational procedures: selecting a correct answer provides weaker evidence than requiring the agent to describe an executable procedure under conflicting instructions.</p>
+<p>The real-data inventory subsequently examined approximately 47,000 files (5.2 GB), with matching source hashes, agreement across 58 count checks and a clean leak-check result.</p>
+<p>Calibration remains part of the workflow: <code>codex-map</code> generates practice data, runs credential detection and compares the resulting findings with an expected manifest.</p>
+</section>
+
+<section class="insights-article-section" id="extending-the-investigation-into-version-control">
+<h2>Extending the investigation into version control</h2>
+<p>An artifact ignored or deleted today may remain in earlier commits. Git inspection complements the local inventory.</p>
+<p>Tracking status, staged changes, ignore rules and reachable history establish whether an artifact entered version control. A separate masked content scan is needed to determine whether a specific credential was committed.</p>
+<p>These checks inform credential rotation, repository cleanup and retention decisions.</p>
+</section>
+
+<section class="insights-article-section" id="operational-security-considerations">
+<h2>Operational security considerations</h2>
+<p>The scanner's detection coverage depends on recognized patterns and known-value matching. Additional detectors can be introduced as new formats and runtimes are encountered. Unstructured secrets and sensitive information outside those patterns require additional inspection methods.</p>
+<p>Restricted findings, database working copies and fingerprints need appropriate access controls. In particular, unkeyed fingerprints of low-entropy values can be susceptible to guessing. The model endpoint should be configured within the organization's approved security boundary.</p>
+</section>
+
+<section class="insights-article-section" id="applications-for-engineering-teams">
+<h2>Applications for engineering teams</h2>
+<p>The inspection methods address concrete operational problems:</p>
+<ul>
+<li>AI agent adoption assessments: Establish what tools retain and identify exposure paths before broader deployment.</li>
+<li>Credential exposure investigations: Trace recognized credentials across histories, configurations and databases.</li>
+<li>Engineering environment reviews: Investigate unexpected retention and configuration inconsistencies.</li>
+<li>Incident investigations: Identify relevant artifacts and connect recurring findings to their sources.</li>
+<li>Custom internal tooling: Design inspection and reporting systems around proprietary applications, agent runtimes and operational requirements.</li>
+</ul>
+<p>The original project, development methodology and evaluation results are available on GitHub: <a href="https://github.com/SaltProphet/mapping-agent-data-stores" rel="noopener noreferrer">Mapping Agent Data Stores</a>.</p>
+</section>
+
+<section class="insights-article-section" id="technical-investigation-and-custom-systems-development">
+<h2>Technical investigation and custom systems development</h2>
+<p>I investigate complex technical environments, identify operational weaknesses and build security, automation and inspection tools around the findings.</p>
+<p>I am available for technical investigations, custom internal tooling, system assessments and project-based engineering engagements.</p>
+<p>Have a technical problem that needs investigation or a custom solution? <a href="/contact/">Discuss a project</a>.</p>
+</section>
+</div>
+<div class="insights-share" id="insights-share-bottom" role="group" aria-label="Share this article">
+<span class="insights-share-label" id="insights-share-bottom-label">Share</span>
+<button class="insights-share-btn" data-share-copy="https://www.justinstrange.dev/insights/auditing-ai-agent-data-stores/" id="insights-share-bottom-copy" type="button">Copy link</button>
+<a aria-label="Share on X" class="insights-share-btn" href="https://x.com/intent/post?text=Auditing%20AI%20Agent%20Logs%2C%20Memory%20and%20Credential%20Exposure&amp;url=https%3A%2F%2Fwww.justinstrange.dev%2Finsights%2Fauditing-ai-agent-data-stores%2F" id="insights-share-bottom-x" rel="noopener noreferrer" target="_blank">X</a>
+<a aria-label="Share on LinkedIn" class="insights-share-btn" href="https://www.linkedin.com/sharing/share-offsite/?url=https%3A%2F%2Fwww.justinstrange.dev%2Finsights%2Fauditing-ai-agent-data-stores%2F" id="insights-share-bottom-linkedin" rel="noopener noreferrer" target="_blank">LinkedIn</a>
+<span aria-live="polite" class="insights-share-status" id="insights-share-bottom-status" role="status"></span>
+</div>
+</article>
+</div>
+<section aria-label="Related insights" class="insights-related" id="insights-related">
+<h2 class="insights-related-title" id="insights-related-heading">Related insights</h2>
+<div class="insights-grid" id="insights-related-grid">
+<article class="insights-card" id="insights-related-invisible-persuasion">
+<a class="insights-thumb-link" href="/insights/invisible-persuasion/" id="insights-related-invisible-persuasion-image-link"><img alt="A chalk and ink sketch on a black field: at left, a person at a desk with a question mark in a thought bubble sends a query line into a curtain; behind the curtain, a hidden machine of gears is labeled Buried Preference, Hidden Bias, Unseen Nudge, Weighted Tags, and Adjusted Frame; at right, a bright panel reads THE UNBIASED TRUTH, with an arrow looping back to the person. The title Invisible Persuasion sits above the drawing." class="insights-thumb" height="512" id="insights-related-invisible-persuasion-image" src="/insights/invisible-persuasion/card-titled.jpg" width="1024"/></a>
+<div class="insights-card-body">
+<p class="insights-tag">AI Agents</p>
+<h3 class="insights-card-title"><a href="/insights/invisible-persuasion/" id="insights-related-invisible-persuasion-link">Invisible Persuasion: The Hidden Text Steering What Machines Tell You</a></h3>
+<p class="insights-card-summary">You ask a tool for a recommendation—a piece of software, a vendor, a product, a summary of a topic you don't have time to read yourself—and it hands you a clean, confident answer.</p>
+<p class="insights-card-meta"><a class="insights-read" href="/insights/invisible-persuasion/" id="insights-related-invisible-persuasion-read">Read article <span aria-hidden="true">→</span></a><span class="insights-read-time">4 min read</span></p>
+</div>
+</article>
+<article class="insights-card" id="insights-related-blog">
+<a class="insights-thumb-link" href="/insights/instructions-my-ai-agent-wasnt-supposed-to-follow/" id="insights-related-blog-image-link"><img alt="Two stacked sheets on a dark field, seen from a slight angle: a clean, ordinary webpage on top, and a hollow yellow-lit cut-out layer of hidden marks beneath it." class="insights-thumb" height="512" id="insights-related-blog-image" src="/insights/instructions-my-ai-agent-wasnt-supposed-to-follow/card-titled.jpg" width="1024"/></a>
+<div class="insights-card-body">
+<p class="insights-tag">AI Agents</p>
+<h3 class="insights-card-title"><a href="/insights/instructions-my-ai-agent-wasnt-supposed-to-follow/" id="insights-related-blog-link">Hidden Prompt Injection: What AI Agents See That You Don&#x27;t</a></h3>
+<p class="insights-card-summary">You give an AI agent a task, point it at the web, and wait for it to come back with an answer. Somewhere along the way, one of the websites it visits tries to give your agent instructions of its own.</p>
+<p class="insights-card-meta"><a class="insights-read" href="/insights/instructions-my-ai-agent-wasnt-supposed-to-follow/" id="insights-related-blog-read">Read article <span aria-hidden="true">→</span></a><span class="insights-read-time">4 min read</span></p>
+</div>
+</article>
+</div>
+</section>
+</main>
+<footer class="site-footer" id="global-footer">
+<div class="shell footer-inner" id="global-footer-inner">
+<a href="mailto:Justin@secpriva.com" id="global-email-link">Justin@secpriva.com</a>
+<div class="footer-links" id="global-footer-links">
+<a href="https://github.com/SaltProphet" id="global-github-link" rel="noopener noreferrer">GitHub</a>
+<a href="https://www.linkedin.com/in/justinstrange/" id="global-linkedin-link" rel="noopener noreferrer">LinkedIn</a>
+<a href="https://orcid.org/0009-0007-6833-9333" id="global-orcid-link" rel="noopener noreferrer">ORCID</a>
+</div>
+<nav aria-label="Sitemap" hidden="" id="global-footer-sitemap">
+<a href="/" id="global-footer-sitemap-home">Home</a>
+<a href="/about/" id="global-footer-sitemap-about">About</a>
+<a href="/work/" id="global-footer-sitemap-work">Work</a>
+<a href="/insights/" id="global-footer-sitemap-insights">Insights</a>
+<a href="/contact/" id="global-footer-sitemap-contact">Contact</a>
+</nav>
+</div>
+</footer>
+<script id="global-theme-script" src="/assets/theme.js"></script>
+<script id="insights-share-script" src="/assets/insights-share.js"></script>
+<script id="insights-article-script" src="/assets/insights-article.js"></script>
+<script id="vercel-analytics-script" src="/assets/analytics.js"></script>
+</body>
+</html>
